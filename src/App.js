@@ -1,10 +1,35 @@
+import axios from "axios";
+import {useEffect, useState} from "react";
 import "./App.css";
-import ManHinhMayTinh from "./ManHinhMayTinh";
-import NutBamMayTinh from "./NutBamMayTinh";
-import {useState} from "react";
 
 function App() {
-  const [textManHinh, setTextManHinh] = useState("");
+  const [user, setUser] = useState({
+    picture: {
+      medium: "",
+    },
+    name: {
+      first: "",
+    },
+  });
+
+  const [first, setfirst] = useState(true);
+
+  const getData = async () => {
+    const data = await axios.get("https://randomuser.me/api/");
+    console.log(data);
+    setUser(data.data.results[0]);
+  };
+
+  useEffect(() => {
+    // thân hàm
+    getData();
+  }, [first]);
+
+  // a: Hàm
+  // b: mảng, undefined
+  // b: undefined => a sẽ chạy vô hạn nếu trong a có thao tác setState
+  // b: [] => a sẽ chạy duy nhất 1 lần
+  // b: [c,d,e] => a sẽ chạy khi 1 trong các phần tử trong mảng thay đổi
 
   return (
     <div
@@ -15,23 +40,20 @@ function App() {
         alignItems: "center",
       }}
     >
-      <ManHinhMayTinh textManHinh={textManHinh} />
-      <NutBamMayTinh
-        textManHinh={textManHinh}
-        setTextManHinh={setTextManHinh}
-        danhSachNut={["1", "2", "3", "+", "-", "Clear", "="]}
-      />
-      <NutBamMayTinh
-        textManHinh={textManHinh}
-        setTextManHinh={setTextManHinh}
-        danhSachNut={["5", "6", "7", "*", "/"]}
-      />
-      <NutBamMayTinh
-        textManHinh={textManHinh}
-        setTextManHinh={setTextManHinh}
-        danhSachNut={["8", "9", "10"]}
-      />
-      {/* <NutBamMayTinh /> */}
+      <div>
+        <img width={100} height={100} src={user.picture.medium} />
+      </div>
+      <div>Họ tên:{user.name.first}</div>
+      <div>
+        <button
+          onClick={() => {
+            // getData();
+            setfirst(!first);
+          }}
+        >
+          New
+        </button>
+      </div>
     </div>
   );
 }
