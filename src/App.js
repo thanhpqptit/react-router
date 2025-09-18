@@ -1,60 +1,80 @@
-import axios from "axios";
-import {useEffect, useState} from "react";
-import "./App.css";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  NavLink,
+  useNavigate,
+  Navigate,
+} from "react-router-dom";
 
-function App() {
-  const [user, setUser] = useState({
-    picture: {
-      medium: "",
-    },
-    name: {
-      first: "",
-    },
-  });
+import {useState} from "react";
 
-  const [first, setfirst] = useState(true);
+function Home() {
+  return <h2>Giao diện trang Home</h2>;
+}
 
-  const getData = async () => {
-    const data = await axios.get("https://randomuser.me/api/");
-    console.log(data);
-    setUser(data.data.results[0]);
-  };
+function About() {
+  return <h2>Giao diện trang About</h2>;
+}
 
-  useEffect(() => {
-    // thân hàm
-    getData();
-  }, [first]);
+function Dashboard() {
+  return <h2>Giao diện trang Dashboard (Chỉ cho user login)</h2>;
+}
 
-  // a: Hàm
-  // b: mảng, undefined
-  // b: undefined => a sẽ chạy vô hạn nếu trong a có thao tác setState
-  // b: [] => a sẽ chạy duy nhất 1 lần
-  // b: [c,d,e] => a sẽ chạy khi 1 trong các phần tử trong mảng thay đổi
-
+function Login({setAuth}) {
+  const navigate = useNavigate();
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
+    <button
+      onClick={() => {
+        setAuth(true);
+        alert("Bạn đã đăng nhập thành công");
+        navigate("/about");
       }}
     >
-      <div>
-        <img width={100} height={100} src={user.picture.medium} />
-      </div>
-      <div>Họ tên:{user.name.first}</div>
-      <div>
-        <button
-          onClick={() => {
-            // getData();
-            setfirst(!first);
-          }}
-        >
-          New
-        </button>
-      </div>
-    </div>
+      Login
+    </button>
+  );
+}
+
+function ProtectedPage({isAuth}) {
+  if (!isAuth) return <Navigate to="/login" replace />;
+  return <Dashboard />;
+}
+
+function CustomLink({to, label}) {
+  return (
+    <NavLink
+      to={to}
+      style={({isActive}) => ({
+        fontWeight: isActive ? "bold" : "normal",
+        color: isActive ? "green" : "blue",
+      })}
+    >
+      {label}
+    </NavLink>
+  );
+}
+
+function App() {
+  const [isAuth, setAuth] = useState(false);
+
+  return (
+    <BrowserRouter>
+      <nav style={{display: "flex", gap: "20px"}}>
+        <Link to="/">Home</Link>
+        <NavLink to="/about">About</NavLink>
+        <CustomLink to="/dashboard" label="Dashboard" />
+        {!isAuth && <Link to="/login">Login</Link>}
+      </nav>
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/login" element={<Login setAuth={setAuth} />} />
+        <Route path="/dashboard" element={<ProtectedPage isAuth={isAuth} />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
